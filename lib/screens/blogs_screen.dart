@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../services/api_service.dart';
+import '../theme/space_theme.dart';
+import '../widgets/space_image.dart';
 
 /// Blogs tab (bonus): lists blogs from /v4/blogs.
 class BlogsScreen extends StatefulWidget {
@@ -60,132 +61,232 @@ class _BlogsScreenState extends State<BlogsScreen> {
     }
   }
 
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: SpaceTheme.spaceDark,
+      appBar: AppBar(
+        backgroundColor: SpaceTheme.spaceDark,
+        foregroundColor: SpaceTheme.textPrimary,
+        elevation: 0,
+        title: const Text(
+          'Blogs',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        centerTitle: true,
+      ),
+      body: _isLoading
+          ? const Center(
+              child: CircularProgressIndicator(
+                color: SpaceTheme.neonBlue,
+              ),
+            )
+          : _error != null
+              ? _buildErrorState()
+              : _blogs.isEmpty
+                  ? _buildEmptyState()
+                  : ListView.builder(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      itemCount: _blogs.length,
+                      itemBuilder: (context, index) {
+                        final blog = _blogs[index];
+                        return _BlogItem(blog: blog);
+                      },
+                    ),
+    );
+  }
+
+  Widget _buildErrorState() {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.error_outline,
+            color: SpaceTheme.cometRed,
+            size: 56,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Failed to load blogs',
+            style: TextStyle(
+              color: SpaceTheme.textPrimary,
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 20),
+          ElevatedButton.icon(
+            onPressed: () => _loadBlogs(reset: true),
+            icon: const Icon(Icons.refresh),
+            label: const Text('Retry'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: SpaceTheme.neonBlue,
+              foregroundColor: SpaceTheme.spaceDark,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 96,
+            height: 96,
+            decoration: BoxDecoration(
+              color: SpaceTheme.spaceCard,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.rss_feed,
+              color: SpaceTheme.textMuted,
+              size: 40,
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            'No blogs found',
+            style: const TextStyle(
+              color: SpaceTheme.textPrimary,
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+}
+
+class _BlogItem extends StatelessWidget {
+  final Map<String, dynamic> blog;
+
+  const _BlogItem({required this.blog});
+
+  @override
+  Widget build(BuildContext context) {
+    final title = blog['title'] ?? 'Untitled';
+    final site = blog['site_name'] ?? blog['news_site'] ?? '';
+    final date = _formatDate(blog['published_at']);
+    final imageUrl = blog['image_url'];
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (imageUrl != null && imageUrl.toString().isNotEmpty)
+              SpaceImage(
+                url: imageUrl.toString(),
+                height: 160,
+                borderRadius: BorderRadius.zero,
+              )
+            else
+              Container(
+                height: 160,
+                color: SpaceTheme.spaceCard,
+                child: const Center(
+                  child: Icon(
+                    Icons.rss_feed_outlined,
+                    color: SpaceTheme.textMuted,
+                    size: 48,
+                  ),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: SpaceTheme.nebulaPurple,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              site,
+                              style: const TextStyle(
+                                color: SpaceTheme.nebulaPurple,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.3,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: SpaceTheme.textMuted.withValues(alpha: 0.5),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        date,
+                        style: const TextStyle(
+                          color: SpaceTheme.textMuted,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: SpaceTheme.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      height: 1.3,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   String _formatDate(dynamic value) {
     if (value == null) return '';
     try {
       final date = DateTime.tryParse(value.toString());
       if (date == null) return value.toString();
-      return DateFormat('d MMM y', 'en_US').format(date);
+      final month = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      ][date.month - 1];
+      return '${date.day} $month ${date.year}';
     } catch (_) {
       return value.toString();
     }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Blogs'),
-        centerTitle: true,
-        backgroundColor: const Color(0xFF0B1026),
-        foregroundColor: Colors.white,
-        elevation: 0,
-      ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Colors.blueAccent))
-          : _error != null
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.error_outline,
-                          color: Colors.redAccent, size: 48),
-                      const SizedBox(height: 16),
-                      Text(
-                        'Failed to load blogs',
-                        style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.7),
-                            fontSize: 16),
-                      ),
-                    ],
-                  ),
-                )
-              : _blogs.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.rss_feed,
-                              color: Colors.grey, size: 64),
-                          const SizedBox(height: 16),
-                          Text(
-                            'No blogs found',
-                            style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.7),
-                                fontSize: 18,
-                                fontWeight: FontWeight.w500),
-                          ),
-                        ],
-                      ),
-                    )
-                  : ListView.builder(
-                      itemCount: _blogs.length,
-                      itemBuilder: (context, index) {
-                        final blog = _blogs[index];
-                        return Card(
-                          margin: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 6),
-                          color: const Color(0xFF121933),
-                          child: ListTile(
-                            title: Text(
-                              blog['title'] ?? 'Untitled',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            subtitle: Padding(
-                              padding: const EdgeInsets.only(top: 6),
-                              child: Row(
-                                children: [
-                                  Text(
-                                    blog['site_name'] ?? blog['news_site'] ?? '',
-                                    style: TextStyle(
-                                      color: Colors.blueAccent.withValues(
-                                          alpha: 0.9),
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Container(
-                                    width: 4,
-                                    height: 4,
-                                    decoration: BoxDecoration(
-                                      color: Colors.grey.withValues(alpha: 0.5),
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    _formatDate(blog['published_at']),
-                                    style: TextStyle(
-                                      color: Colors.grey.withValues(alpha: 0.6),
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            trailing:
-                                const Icon(Icons.chevron_right, color: Colors.grey),
-                            onTap: () {
-                              final url = blog['url'];
-                              if (url != null) {
-                                // Open in browser if url_launcher is available
-                                // For now, just show a snackbar.
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Open: $url'),
-                                  ),
-                                );
-                              }
-                            },
-                          ),
-                        );
-                      },
-                    ),
-    );
   }
 }

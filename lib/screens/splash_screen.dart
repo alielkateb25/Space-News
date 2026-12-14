@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:space_news/main.dart';
+import 'package:space_news/theme/space_theme.dart';
 
 /// Splash screen shown on app launch before the main feed.
 class SplashScreen extends StatefulWidget {
@@ -13,6 +14,7 @@ class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _fade;
+  late final Animation<double> _scale;
 
   @override
   void initState() {
@@ -22,6 +24,7 @@ class _SplashScreenState extends State<SplashScreen>
       vsync: this,
     );
     _fade = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
+    _scale = CurvedAnimation(parent: _controller, curve: Curves.elasticOut);
     _controller.forward();
 
     // Auto-navigate to the main screen after the splash delay.
@@ -43,54 +46,70 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1026),
+      backgroundColor: SpaceTheme.spaceDark,
       body: Center(
-        child: FadeTransition(
-          opacity: _fade,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 100,
-                height: 100,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF1C254A),
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.blueAccent.withValues(alpha: 0.25),
-                      blurRadius: 24,
-                      spreadRadius: 2,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FadeTransition(
+              opacity: _fade,
+              child: ScaleTransition(
+                scale: _scale,
+                child: Container(
+                  width: 100,
+                  height: 100,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [
+                        SpaceTheme.neonBlue,
+                        SpaceTheme.nebulaPurple,
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                     ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.rocket_launch,
-                  size: 48,
-                  color: Colors.blueAccent,
+                    borderRadius: BorderRadius.circular(28),
+                    boxShadow: [
+                      BoxShadow(
+                        color: SpaceTheme.neonBlue.withValues(alpha: 0.3),
+                        blurRadius: 24,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.rocket_launch,
+                    size: 48,
+                    color: Colors.white,
+                  ),
                 ),
               ),
-              const SizedBox(height: 24),
-              const Text(
+            ),
+            const SizedBox(height: 24),
+            FadeTransition(
+              opacity: _fade,
+              child: const Text(
                 'SpaceNews',
                 style: TextStyle(
-                  fontSize: 32,
+                  fontSize: 34,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                  letterSpacing: 2,
+                  color: SpaceTheme.textPrimary,
+                  letterSpacing: -0.5,
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(
+            ),
+            const SizedBox(height: 8),
+            FadeTransition(
+              opacity: _fade,
+              child: Text(
                 'Rockets, satellites & space missions',
                 style: TextStyle(
                   fontSize: 14,
-                  color: Colors.grey.withValues(alpha: 0.7),
-                  letterSpacing: 1,
+                  color: SpaceTheme.textMuted,
+                  letterSpacing: 1.2,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

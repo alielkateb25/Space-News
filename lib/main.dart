@@ -3,6 +3,7 @@ import 'package:space_news/screens/bookmarks_screen.dart';
 import 'package:space_news/screens/blogs_screen.dart';
 import 'package:space_news/screens/news_feed_screen.dart';
 import 'package:space_news/screens/splash_screen.dart';
+import 'package:space_news/theme/space_theme.dart';
 
 void main() {
   runApp(const SpaceNewsApp());
@@ -16,43 +17,9 @@ class SpaceNewsApp extends StatelessWidget {
     return MaterialApp(
       title: 'SpaceNews',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: const ColorScheme.dark(
-          primary: Color(0xFF0B1026),
-          secondary: Color(0xFF1C254A),
-          surface: Color(0xFF121933),
-        ),
-        scaffoldBackgroundColor: const Color(0xFF0B1026),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF0B1026),
-          foregroundColor: Colors.white,
-          elevation: 0,
-          centerTitle: true,
-        ),
-        cardTheme: const CardThemeData(
-          color: Color(0xFF121933),
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(12)),
-          ),
-        ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.blueAccent,
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            padding: const EdgeInsets.symmetric(vertical: 14),
-          ),
-        ),
-      ),
+      theme: SpaceTheme.darkTheme,
       // Splash screen is the entry point; it auto-navigates to MainScreen.
       home: const SplashScreen(),
-      routes: {
-        '/main': (_) => const MainScreen(),
-      },
     );
   }
 }
@@ -85,22 +52,20 @@ class _MainScreenState extends State<MainScreen> {
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) =>
             setState(() => _selectedIndex = index),
-        backgroundColor: const Color(0xFF0B1026),
-        indicatorColor: Colors.blueAccent.withValues(alpha: 0.15),
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.article_outlined),
-            selectedIcon: Icon(Icons.article, color: Colors.blueAccent),
+            selectedIcon: Icon(Icons.article),
             label: 'Feed',
           ),
           NavigationDestination(
             icon: Icon(Icons.rss_feed_outlined),
-            selectedIcon: Icon(Icons.rss_feed, color: Colors.blueAccent),
+            selectedIcon: Icon(Icons.rss_feed),
             label: 'Blogs',
           ),
           NavigationDestination(
             icon: Icon(Icons.bookmark_border),
-            selectedIcon: Icon(Icons.bookmark, color: Colors.amber),
+            selectedIcon: Icon(Icons.bookmark),
             label: 'Bookmarks',
           ),
         ],

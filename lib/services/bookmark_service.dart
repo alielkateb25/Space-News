@@ -3,7 +3,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/article.dart';
 
 /// Persists bookmarked article IDs locally using SharedPreferences.
+///
+/// Uses a singleton so all screens share the same cached preferences
+/// instance and bookmark state stays consistent across the app.
 class BookmarkService {
+  BookmarkService._internal();
+  static final BookmarkService instance = BookmarkService._internal();
+
   static const String _key = 'space_news_bookmarks';
 
   SharedPreferences? _prefs;
@@ -20,7 +26,7 @@ class BookmarkService {
   /// Returns the set of bookmarked article IDs.
   Future<Set<int>> getBookmarks() async {
     final prefs = await _p;
-    final ids = prefs.getStringList(_key) ?? <String>{};
+    final ids = prefs.getStringList(_key) ?? <String>[];
     return ids.map(int.parse).toSet();
   }
 
@@ -50,5 +56,11 @@ class BookmarkService {
     final ids = (prefs.getStringList(_key) ?? <String>[]).toList();
     ids.remove(articleId.toString());
     await prefs.setStringList(_key, ids);
+  }
+
+  /// Clears all bookmarks.
+  Future<void> clearAll() async {
+    final prefs = await _p;
+    await prefs.remove(_key);
   }
 }

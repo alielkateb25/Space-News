@@ -36,6 +36,9 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
     _loadBookmarks();
     _loadArticles(reset: true);
     _scrollController.addListener(_onScroll);
+    // Listen for bookmark changes so the bookmark icon updates instantly
+    // when toggled from the detail screen or bookmarks page.
+    _bookmarks.addListener(_onBookmarkChanged);
   }
 
   @override
@@ -43,7 +46,12 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
     _scrollController.dispose();
     _searchController.dispose();
     _api.dispose();
+    _bookmarks.removeListener(_onBookmarkChanged);
     super.dispose();
+  }
+
+  void _onBookmarkChanged() {
+    _loadBookmarks();
   }
 
   Future<void> _loadBookmarks() async {

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/article.dart';
@@ -12,7 +13,10 @@ import '../models/article.dart';
 ///
 /// Uses a singleton so all screens share the same cached preferences
 /// instance and bookmark state stays consistent across the app.
-class BookmarkService {
+///
+/// Mixes in [ChangeNotifier] so any screen can listen and react
+/// instantly when bookmarks are added or removed — no manual refresh needed.
+class BookmarkService with ChangeNotifier {
   BookmarkService._internal();
   static final BookmarkService instance = BookmarkService._internal();
 
@@ -120,6 +124,7 @@ class BookmarkService {
 
     jsonList.add(jsonEncode(article.toJson()));
     await prefs.setStringList(_articleKey, jsonList);
+    notifyListeners();
   }
 
   /// Removes [articleId] from bookmarks.
@@ -138,6 +143,7 @@ class BookmarkService {
       }
     });
     await prefs.setStringList(_articleKey, jsonList);
+    notifyListeners();
   }
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -228,6 +234,7 @@ class BookmarkService {
 
     jsonList.add(jsonEncode(blog));
     await prefs.setStringList(_blogKey, jsonList);
+    notifyListeners();
   }
 
   /// Removes [blogId] from bookmarks.
@@ -246,6 +253,7 @@ class BookmarkService {
       return false;
     });
     await prefs.setStringList(_blogKey, jsonList);
+    notifyListeners();
   }
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -257,5 +265,6 @@ class BookmarkService {
     final prefs = await _p;
     await prefs.remove(_articleKey);
     await prefs.remove(_blogKey);
+    notifyListeners();
   }
 }

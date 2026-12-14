@@ -46,11 +46,19 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
   void initState() {
     super.initState();
     _loadBookmarks();
+    // Listen for bookmark changes from any screen so this page updates
+    // instantly — no manual refresh needed.
+    _bookmarks.addListener(_onBookmarkChanged);
   }
 
   @override
   void dispose() {
+    _bookmarks.removeListener(_onBookmarkChanged);
     super.dispose();
+  }
+
+  void _onBookmarkChanged() {
+    _loadBookmarks();
   }
 
   Future<void> _loadBookmarks() async {

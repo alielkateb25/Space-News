@@ -3,6 +3,9 @@ import 'package:space_news/main.dart';
 import 'package:space_news/theme/space_theme.dart';
 
 /// Splash screen shown on app launch before the main feed.
+///
+/// Uses the space-science wallpaper as background and the Orbite logo
+/// as the app mark that appears before entering the app.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -46,71 +49,90 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: SpaceTheme.spaceDark,
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            FadeTransition(
-              opacity: _fade,
-              child: ScaleTransition(
-                scale: _scale,
-                child: Container(
-                  width: 100,
-                  height: 100,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [
-                        SpaceTheme.neonBlue,
-                        SpaceTheme.nebulaPurple,
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(28),
-                    boxShadow: [
-                      BoxShadow(
-                        color: SpaceTheme.neonBlue.withValues(alpha: 0.3),
-                        blurRadius: 24,
-                        spreadRadius: 2,
+      body: Stack(
+        children: [
+          // Wallpaper background with graceful fallback
+          Image.asset(
+            'assets/wallpaper/space-science-wallpaper1.jpg',
+            fit: BoxFit.cover,
+            width: double.infinity,
+            height: double.infinity,
+            errorBuilder: (_, __, ___) => Container(
+              color: SpaceTheme.spaceDark,
+            ),
+          ),
+          // Dark overlay
+          Container(
+            color: Colors.black.withValues(alpha: 0.45),
+          ),
+          Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FadeTransition(
+                  opacity: _fade,
+                  child: ScaleTransition(
+                    scale: _scale,
+                    child: Container(
+                      width: 110,
+                      height: 110,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(30),
+                        boxShadow: [
+                          BoxShadow(
+                            color: SpaceTheme.neonBlue.withValues(alpha: 0.4),
+                            blurRadius: 24,
+                            spreadRadius: 2,
+                          ),
+                        ],
                       ),
-                    ],
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(28),
+                        child: Image.asset(
+                          'assets/logos/orbite-clair.png',
+                          fit: BoxFit.cover,
+                          width: 110,
+                          height: 110,
+                          errorBuilder: (_, __, ___) => const Icon(
+                            Icons.rocket_launch,
+                            size: 48,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                  child: const Icon(
-                    Icons.rocket_launch,
-                    size: 48,
-                    color: Colors.white,
+                ),
+                const SizedBox(height: 28),
+                FadeTransition(
+                  opacity: _fade,
+                  child: const Text(
+                    'SpaceNews',
+                    style: TextStyle(
+                      fontSize: 34,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                      letterSpacing: -0.5,
+                    ),
                   ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 24),
-            FadeTransition(
-              opacity: _fade,
-              child: const Text(
-                'SpaceNews',
-                style: TextStyle(
-                  fontSize: 34,
-                  fontWeight: FontWeight.bold,
-                  color: SpaceTheme.textPrimary,
-                  letterSpacing: -0.5,
+                const SizedBox(height: 8),
+                FadeTransition(
+                  opacity: _fade,
+                  child: const Text(
+                    'Rockets, satellites & space missions',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.white70,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
-            const SizedBox(height: 8),
-            FadeTransition(
-              opacity: _fade,
-              child: Text(
-                'Rockets, satellites & space missions',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: SpaceTheme.textMuted,
-                  letterSpacing: 1.2,
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

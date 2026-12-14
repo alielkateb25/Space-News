@@ -88,8 +88,15 @@ class _ArticleDetailScreenState extends State<ArticleDetailScreen> {
         ),
         centerTitle: true,
       ),
-      body: Column(
-        children: [
+      body: Container(
+        decoration: const BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage('assets/wallpaper/universe-iphone-wallpaper.jpg'),
+            fit: BoxFit.cover,
+          ),
+        ),
+        child: Column(
+          children: [
           // Header image
           if (widget.article.imageUrl != null &&
               widget.article.imageUrl!.isNotEmpty)
@@ -262,6 +269,7 @@ class _ArticleDetailScreenState extends State<ArticleDetailScreen> {
           ),
         ],
       ),
-    );
+    ),
+  );
   }
 }

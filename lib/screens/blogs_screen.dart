@@ -86,7 +86,7 @@ class _BlogsScreenState extends State<BlogsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: SpaceTheme.spaceDark,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         backgroundColor: SpaceTheme.spaceDark,
         foregroundColor: SpaceTheme.textPrimary,

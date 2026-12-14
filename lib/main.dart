@@ -17,7 +17,9 @@ class SpaceNewsApp extends StatelessWidget {
     return MaterialApp(
       title: 'SpaceNews',
       debugShowCheckedModeBanner: false,
-      theme: SpaceTheme.darkTheme,
+      theme: SpaceTheme.darkTheme.copyWith(
+        scaffoldBackgroundColor: Colors.transparent,
+      ),
       // Splash screen is the entry point; it auto-navigates to MainScreen.
       home: const SplashScreen(),
     );
@@ -25,6 +27,8 @@ class SpaceNewsApp extends StatelessWidget {
 }
 
 /// Main screen with bottom navigation: Feed, Blogs (bonus), Bookmarks.
+///
+/// Uses the universe wallpaper as the app background.
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
@@ -44,9 +48,17 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
-        index: _selectedIndex,
-        children: _pages,
+      body: Container(
+        decoration: const BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage('assets/wallpaper/universe-iphone-wallpaper.jpg'),
+            fit: BoxFit.cover,
+          ),
+        ),
+        child: IndexedStack(
+          index: _selectedIndex,
+          children: _pages,
+        ),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,

@@ -133,6 +133,7 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
     final headerPadding = isTablet ? 64.0 : 20.0;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: Column(
         children: [
           // Header

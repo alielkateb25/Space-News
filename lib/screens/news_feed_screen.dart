@@ -145,17 +145,21 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
               children: [
                 Row(
                   children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: SpaceTheme.neonBlue.withValues(alpha: 0.2),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.rocket_launch,
-                        color: SpaceTheme.neonBlue,
-                        size: 24,
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: Image.asset(
+                        'assets/logos/orbite-horizontal.png',
+                        fit: BoxFit.cover,
+                        width: 44,
+                        height: 44,
+                        errorBuilder: (_, __, ___) => Container(
+                          color: SpaceTheme.neonBlue.withValues(alpha: 0.2),
+                          child: const Icon(
+                            Icons.rocket_launch,
+                            color: SpaceTheme.neonBlue,
+                            size: 24,
+                          ),
+                        ),
                       ),
                     ),
                     SizedBox(width: isTablet ? 16 : 12),
@@ -174,34 +178,44 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
               ],
             ),
           ),
-          // Search bar
-          Container(
-            color: SpaceTheme.spaceDark,
-            padding: EdgeInsets.fromLTRB(horizontalPadding, 0, horizontalPadding, 20),
-            child: TextField(
-              controller: _searchController,
-              style: const TextStyle(color: SpaceTheme.textPrimary),
-              decoration: InputDecoration(
-                hintText: 'Search by title (e.g. NASA)',
-                hintStyle: TextStyle(
-                  color: SpaceTheme.textMuted.withValues(alpha: 0.7),
+          // Search bar with space background
+          Stack(
+            children: [
+              Positioned.fill(
+                child: Image.asset(
+                  'assets/wallpaper/universe-iphone-wallpaper.jpg',
+                  fit: BoxFit.cover,
                 ),
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _searchController.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchController.clear();
-                          _loadArticles(reset: true);
-                        },
-                      )
-                    : null,
               ),
-              onChanged: (_) {
-                // Debounce: reload on submit
-              },
-              onSubmitted: (_) => _loadArticles(reset: true),
-            ),
+              Container(
+                color: SpaceTheme.spaceDark.withValues(alpha: 0.85),
+                padding: EdgeInsets.fromLTRB(horizontalPadding, 0, horizontalPadding, 20),
+                child: TextField(
+                  controller: _searchController,
+                  style: const TextStyle(color: SpaceTheme.textPrimary),
+                  decoration: InputDecoration(
+                    hintText: 'Search by title (e.g. NASA)',
+                    hintStyle: TextStyle(
+                      color: SpaceTheme.textMuted.withValues(alpha: 0.7),
+                    ),
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: _searchController.text.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear),
+                            onPressed: () {
+                              _searchController.clear();
+                              _loadArticles(reset: true);
+                            },
+                          )
+                        : null,
+                  ),
+                  onChanged: (_) {
+                    // Debounce: reload on submit
+                  },
+                  onSubmitted: (_) => _loadArticles(reset: true),
+                ),
+              ),
+            ],
           ),
           // Feed
           Expanded(

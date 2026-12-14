@@ -4,11 +4,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/article.dart';
 
-/// Persists bookmarked articles locally using SharedPreferences.
+/// Persists bookmarked articles and blogs locally using SharedPreferences.
 ///
-/// Stores the full article JSON so bookmarks work offline and can be
-/// restored without re-fetching from the API. Also handles legacy data
-/// stored as plain ID strings (from earlier versions).
+/// Stores the full item JSON so bookmarks work offline and can be
+/// restored without re-fetching from the API. Articles and blogs are
+/// stored under separate keys since they have different data shapes.
 ///
 /// Uses a singleton so all screens share the same cached preferences
 /// instance and bookmark state stays consistent across the app.
@@ -16,7 +16,8 @@ class BookmarkService {
   BookmarkService._internal();
   static final BookmarkService instance = BookmarkService._internal();
 
-  static const String _key = 'space_news_bookmarks';
+  static const String _articleKey = 'space_news_bookmarks';
+  static const String _blogKey = 'space_news_blog_bookmarks';
 
   SharedPreferences? _prefs;
 
@@ -29,12 +30,14 @@ class BookmarkService {
     return _prefs!;
   }
 
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // Articles
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
   /// Returns all bookmarked articles reconstructed from stored JSON.
-  /// Entries stored as legacy plain ID strings cannot be reconstructed
-  /// without an API call, so they are omitted here.
   Future<List<Article>> getBookmarks() async {
     final prefs = await _p;
-    final jsonList = prefs.getStringList(_key) ?? <String>[];
+    final jsonList = prefs.getStringList(_articleKey) ?? <String>[];
     return jsonList
         .map((s) {
           try {
@@ -53,15 +56,12 @@ class BookmarkService {
   }
 
   /// Returns the set of bookmarked article IDs.
-  ///
-  /// Handles both legacy plain ID strings and full JSON article entries.
   Future<Set<int>> getBookmarkIds() async {
     final prefs = await _p;
-    final jsonList = prefs.getStringList(_key) ?? <String>[];
+    final jsonList = prefs.getStringList(_articleKey) ?? <String>[];
     final ids = <int>{};
 
     for (final s in jsonList) {
-      // Try parsing as full JSON article first.
       try {
         final decoded = jsonDecode(s);
         if (decoded is Map<String, dynamic>) {
@@ -74,15 +74,12 @@ class BookmarkService {
       } catch (_) {
         // Not JSON — fall through to plain ID parsing below.
       }
-
-      // Try parsing as a legacy plain ID string.
       try {
         ids.add(int.parse(s));
       } catch (_) {
         // Skip invalid entries.
       }
     }
-
     return ids;
   }
 
@@ -103,9 +100,8 @@ class BookmarkService {
 
   Future<void> _addBookmark(Article article) async {
     final prefs = await _p;
-    final jsonList = prefs.getStringList(_key) ?? <String>[];
+    final jsonList = prefs.getStringList(_articleKey) ?? <String>[];
 
-    // Avoid duplicates (check by ID).
     final exists = jsonList.any((s) {
       try {
         final decoded = jsonDecode(s);
@@ -123,13 +119,13 @@ class BookmarkService {
     }
 
     jsonList.add(jsonEncode(article.toJson()));
-    await prefs.setStringList(_key, jsonList);
+    await prefs.setStringList(_articleKey, jsonList);
   }
 
   /// Removes [articleId] from bookmarks.
   Future<void> removeBookmark(int articleId) async {
     final prefs = await _p;
-    final jsonList = prefs.getStringList(_key) ?? <String>[];
+    final jsonList = prefs.getStringList(_articleKey) ?? <String>[];
     jsonList.removeWhere((s) {
       try {
         final decoded = jsonDecode(s);
@@ -141,12 +137,125 @@ class BookmarkService {
         return false;
       }
     });
-    await prefs.setStringList(_key, jsonList);
+    await prefs.setStringList(_articleKey, jsonList);
   }
 
-  /// Clears all bookmarks.
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // Blogs
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  /// Returns all bookmarked blogs reconstructed from stored JSON.
+  Future<List<Map<String, dynamic>>> getBlogBookmarks() async {
+    final prefs = await _p;
+    final jsonList = prefs.getStringList(_blogKey) ?? <String>[];
+    return jsonList
+        .map((s) {
+          try {
+            final decoded = jsonDecode(s);
+            if (decoded is Map<String, dynamic>) {
+              return decoded.cast<String, dynamic>();
+            }
+          } catch (_) {
+            // Skip invalid entries.
+          }
+          return null;
+        })
+        .whereType<Map<String, dynamic>>()
+        .toList();
+  }
+
+  /// Returns the set of bookmarked blog IDs.
+  Future<Set<int>> getBlogBookmarkIds() async {
+    final prefs = await _p;
+    final jsonList = prefs.getStringList(_blogKey) ?? <String>[];
+    final ids = <int>{};
+
+    for (final s in jsonList) {
+      try {
+        final decoded = jsonDecode(s);
+        if (decoded is Map<String, dynamic>) {
+          final id = decoded['id'] as int?;
+          if (id != null) {
+            ids.add(id);
+          }
+        }
+      } catch (_) {
+        // Skip invalid entries.
+      }
+    }
+    return ids;
+  }
+
+  /// Returns true if [blogId] is bookmarked.
+  Future<bool> isBlogBookmarked(int blogId) async {
+    return (await getBlogBookmarkIds()).contains(blogId);
+  }
+
+  /// Toggles the bookmark state for a blog [map].
+  Future<void> toggleBlogBookmark(Map<String, dynamic> blog) async {
+    final id = blog['id'] as int?;
+    if (id == null) return;
+
+    final isMarked = await isBlogBookmarked(id);
+    if (isMarked) {
+      await removeBlogBookmark(id);
+    } else {
+      await _addBlogBookmark(blog);
+    }
+  }
+
+  Future<void> _addBlogBookmark(Map<String, dynamic> blog) async {
+    final prefs = await _p;
+    final jsonList = prefs.getStringList(_blogKey) ?? <String>[];
+
+    final id = blog['id'] as int?;
+    final exists = id != null &&
+        jsonList.any((s) {
+          try {
+            final decoded = jsonDecode(s);
+            if (decoded is Map<String, dynamic>) {
+              return decoded['id'] == id;
+            }
+          } catch (_) {
+            return false;
+          }
+          return false;
+        });
+
+    if (exists) {
+      return;
+    }
+
+    jsonList.add(jsonEncode(blog));
+    await prefs.setStringList(_blogKey, jsonList);
+  }
+
+  /// Removes [blogId] from bookmarks.
+  Future<void> removeBlogBookmark(int blogId) async {
+    final prefs = await _p;
+    final jsonList = prefs.getStringList(_blogKey) ?? <String>[];
+    jsonList.removeWhere((s) {
+      try {
+        final decoded = jsonDecode(s);
+        if (decoded is Map<String, dynamic>) {
+          return decoded['id'] == blogId;
+        }
+      } catch (_) {
+        // Skip invalid entries.
+      }
+      return false;
+    });
+    await prefs.setStringList(_blogKey, jsonList);
+  }
+
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // Combined
+  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  /// Clears all bookmarks (articles and blogs).
   Future<void> clearAll() async {
     final prefs = await _p;
-    await prefs.remove(_key);
+    await prefs.remove(_articleKey);
+    await prefs.remove(_blogKey);
   }
 }

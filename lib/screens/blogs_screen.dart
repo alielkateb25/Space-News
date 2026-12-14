@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../services/api_service.dart';
+import '../services/bookmark_service.dart';
 import '../theme/space_theme.dart';
 import '../widgets/space_image.dart';
 
@@ -15,8 +16,10 @@ class BlogsScreen extends StatefulWidget {
 
 class _BlogsScreenState extends State<BlogsScreen> {
   final ApiService _api = ApiService();
+  final BookmarkService _bookmarks = BookmarkService.instance;
 
   final List<Map<String, dynamic>> _blogs = [];
+  Set<int> _blogBookmarkIds = {};
   bool _isLoading = true;
   int _offset = 0;
   String? _error;
@@ -25,6 +28,7 @@ class _BlogsScreenState extends State<BlogsScreen> {
   void initState() {
     super.initState();
     _loadBlogs();
+    _loadBlogBookmarks();
   }
 
   @override
@@ -62,6 +66,23 @@ class _BlogsScreenState extends State<BlogsScreen> {
     }
   }
 
+  Future<void> _loadBlogBookmarks() async {
+    final ids = await _bookmarks.getBlogBookmarkIds();
+    if (mounted) {
+      setState(() => _blogBookmarkIds = ids);
+    }
+  }
+
+  bool _isBlogBookmarked(int id) => _blogBookmarkIds.contains(id);
+
+  Future<void> _toggleBlogBookmark(Map<String, dynamic> blog) async {
+    await _bookmarks.toggleBlogBookmark(blog);
+    final ids = await _bookmarks.getBlogBookmarkIds();
+    if (mounted) {
+      setState(() => _blogBookmarkIds = ids);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -94,7 +115,12 @@ class _BlogsScreenState extends State<BlogsScreen> {
                       itemCount: _blogs.length,
                       itemBuilder: (context, index) {
                         final blog = _blogs[index];
-                        return _BlogItem(blog: blog);
+                        return _BlogItem(
+                          blog: blog,
+                          isBookmarked:
+                              _isBlogBookmarked((blog['id'] as int?) ?? 0),
+                          onToggleBookmark: () => _toggleBlogBookmark(blog),
+                        );
                       },
                     ),
     );
@@ -170,8 +196,14 @@ class _BlogsScreenState extends State<BlogsScreen> {
 
 class _BlogItem extends StatelessWidget {
   final Map<String, dynamic> blog;
+  final bool isBookmarked;
+  final VoidCallback onToggleBookmark;
 
-  const _BlogItem({required this.blog});
+  const _BlogItem({
+    required this.blog,
+    required this.isBookmarked,
+    required this.onToggleBookmark,
+  });
 
   Future<void> _openUrl(String? url) async {
     if (url == null || url.isEmpty) return;
@@ -184,113 +216,6 @@ class _BlogItem extends StatelessWidget {
       // Silently fail — URL may not be launchable.
     }
   }
-
-  @override
-  Widget build(BuildContext context) {
-    final title = blog['title'] ?? 'Untitled';
-    final site = blog['site_name'] ?? blog['news_site'] ?? '';
-    final date = _formatDate(blog['published_at']);
-    final imageUrl = blog['image_url'];
-    final url = blog['url'];
-
-    return GestureDetector(
-      onTap: () => _openUrl(url),
-      child: Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (imageUrl != null && imageUrl.toString().isNotEmpty)
-              SpaceImage(
-                url: imageUrl.toString(),
-                height: 160,
-                borderRadius: BorderRadius.zero,
-              )
-            else
-              Container(
-                height: 160,
-                color: SpaceTheme.spaceCard,
-                child: const Center(
-                  child: Icon(
-                    Icons.rss_feed_outlined,
-                    color: SpaceTheme.textMuted,
-                    size: 48,
-                  ),
-                ),
-              ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: BoxDecoration(
-                                color: SpaceTheme.nebulaPurple,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              site,
-                              style: const TextStyle(
-                                color: SpaceTheme.nebulaPurple,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 0.3,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          color: SpaceTheme.textMuted.withValues(alpha: 0.5),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        date,
-                        style: const TextStyle(
-                          color: SpaceTheme.textMuted,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      color: SpaceTheme.textPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      height: 1.3,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
 
   String _formatDate(dynamic value) {
     if (value == null) return '';
@@ -305,5 +230,143 @@ class _BlogItem extends StatelessWidget {
     } catch (_) {
       return value.toString();
     }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final title = blog['title'] ?? 'Untitled';
+    final site = blog['site_name'] ?? blog['news_site'] ?? '';
+    final date = _formatDate(blog['published_at']);
+    final imageUrl = blog['image_url'];
+    final url = blog['url'];
+
+    return GestureDetector(
+      onTap: () => _openUrl(url),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Card(
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (imageUrl != null && imageUrl.toString().isNotEmpty)
+                SpaceImage(
+                  url: imageUrl.toString(),
+                  height: 160,
+                  borderRadius: BorderRadius.zero,
+                )
+              else
+                Container(
+                  height: 160,
+                  color: SpaceTheme.spaceCard,
+                  child: const Center(
+                    child: Icon(
+                      Icons.rss_feed_outlined,
+                      color: SpaceTheme.textMuted,
+                      size: 48,
+                    ),
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 6,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: SpaceTheme.nebulaPurple,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                site,
+                                style: const TextStyle(
+                                  color: SpaceTheme.nebulaPurple,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 0.3,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: SpaceTheme.textMuted.withValues(alpha: 0.5),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          date,
+                          style: const TextStyle(
+                            color: SpaceTheme.textMuted,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: const TextStyle(
+                              color: SpaceTheme.textPrimary,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              height: 1.3,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        GestureDetector(
+                          onTap: onToggleBookmark,
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: isBookmarked
+                                  ? SpaceTheme.starGold.withValues(alpha: 0.2)
+                                  : SpaceTheme.spaceElevated,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              isBookmarked
+                                  ? Icons.bookmark
+                                  : Icons.bookmark_border,
+                              color: isBookmarked
+                                  ? SpaceTheme.starGold
+                                  : SpaceTheme.textMuted,
+                              size: 20,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

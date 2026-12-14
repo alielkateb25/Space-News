@@ -48,6 +48,35 @@ While the app is running, save your changes (or press `r` in the terminal) to ho
 
 All articles come from the public Spaceflight News API, so no API key is required. The app needs network access to fetch the feed and search results; bookmarks work offline once saved.
 
-## Status
+## Project structure
 
-Feature code is landing soon — the repo currently holds the Flutter scaffold. The next push will add the feed, detail, bookmarks, search, and pull-to-refresh screens.
+```
+lib/
+  main.dart                     # App, dark theme, bottom nav (News · Blogs · Bookmarks)
+  models/article.dart           # Article model + JSON (articles and blogs)
+  services/api_service.dart     # Spaceflight News API client (limit/offset/title_contains)
+  services/bookmarks_store.dart # Reading list in shared_preferences (ChangeNotifier)
+  screens/feed_screen.dart      # Search, pull-to-refresh, infinite scroll
+  screens/detail_screen.dart    # Summary + "Read full article" (url_launcher)
+  screens/bookmarks_screen.dart # Saved articles, swipe to remove with undo
+  widgets/article_card.dart     # Image, title, news site, date
+  utils/date_format.dart        # intl: "2 Dec 2026"
+```
+
+Bonus features are included: infinite scroll with `offset`, and a Blogs tab (`/v4/blogs`).
+
+## Tests
+
+```bash
+flutter test
+```
+
+## Build the APK
+
+Needs the Android SDK (install Android Studio, then `flutter doctor --android-licenses`).
+On Windows, also turn on Developer Mode (plugins need symlinks).
+
+```bash
+flutter build apk --release
+# → build/app/outputs/flutter-apk/app-release.apk
+```

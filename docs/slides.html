@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SpaceNews — Flutter project</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #0b0e1a; }
+  body { font-family: "Segoe UI", Roboto, Arial, sans-serif; color: #e6e8f2;
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width: 1280px; height: 720px; padding: 64px 80px; position: relative;
+           overflow: hidden; page-break-after: always; break-after: page;
+           background: radial-gradient(1200px 600px at 100% 0%, #1b2350 0%, #0b0e1a 60%); }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .kicker { font-size: 18px; letter-spacing: .18em; text-transform: uppercase; color: #8c9eff; font-weight: 600; }
+  h1 { font-size: 72px; font-weight: 800; letter-spacing: -.02em; margin-top: 12px; }
+  h2 { font-size: 46px; font-weight: 750; letter-spacing: -.01em; margin: 10px 0 36px; }
+  p, li { font-size: 24px; line-height: 1.5; color: #c9cde0; }
+  ul { list-style: none; }
+  li { padding-left: 30px; position: relative; margin-bottom: 14px; }
+  li::before { content: ""; position: absolute; left: 0; top: 14px; width: 10px; height: 10px;
+               border-radius: 50%; background: #8c9eff; }
+  b { color: #fff; }
+  code { font-family: Consolas, monospace; font-size: .85em; background: #1a2040; color: #b9c4ff;
+         padding: 2px 8px; border-radius: 6px; }
+  .foot { position: absolute; bottom: 36px; left: 80px; right: 80px; display: flex;
+          justify-content: space-between; font-size: 16px; color: #6f7591; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+  .card { background: #151a30; border: 1px solid #262d52; border-radius: 18px; padding: 26px 30px; }
+  .card h3 { font-size: 24px; color: #fff; margin-bottom: 10px; }
+  .card p { font-size: 20px; }
+
+  /* Title */
+  .title { display: flex; flex-direction: column; justify-content: center; }
+  .title .sub { font-size: 30px; color: #c9cde0; margin-top: 18px; max-width: 760px; }
+  .rocket { position: absolute; right: 90px; top: 150px; font-size: 260px; opacity: .9; }
+  .pills { margin-top: 40px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .pill { font-size: 18px; padding: 8px 18px; border-radius: 999px; background: #1a2040; color: #b9c4ff; border: 1px solid #2d3666; }
+
+  /* Screens */
+  .phones { display: flex; gap: 34px; justify-content: center; margin-top: -8px; }
+  .phone { text-align: center; }
+  .phone img { height: 420px; border-radius: 26px; border: 6px solid #252b4a; display: block; }
+  .phone span { display: block; margin-top: 12px; font-size: 19px; color: #c9cde0; }
+
+  /* Architecture */
+  .arch { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-top: 6px; }
+  .layer { border-radius: 16px; padding: 18px 22px; background: #151a30; border: 1px solid #262d52; }
+  .layer .t { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: #8c9eff; font-weight: 700; }
+  .layer .f { font-family: Consolas, monospace; font-size: 17px; color: #e6e8f2; margin-top: 8px; line-height: 1.6; }
+  .layer p { font-size: 17px; margin-top: 6px; }
+  .flow { margin-top: 24px; font-size: 21px; color: #c9cde0; text-align: center; }
+  .flow b { color: #b9c4ff; }
+  .pkgs { margin-top: 22px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<!-- 1. Title + problem -->
+<section class="slide title">
+  <div class="kicker">Flutter project</div>
+  <h1>SpaceNews</h1>
+  <div class="sub">A news reader for rockets, satellites and space missions, with a reading list you keep on your phone.</div>
+  <div class="pills">
+    <span class="pill">Flutter · Dart</span>
+    <span class="pill">Spaceflight News API</span>
+    <span class="pill">Android APK</span>
+  </div>
+  <div class="rocket">🚀</div>
+  <div class="foot"><span>github.com/alielkateb25/Space-News</span><span>1 / 6</span></div>
+</section>
+
+<!-- 2. The problem -->
+<section class="slide">
+  <div class="kicker">The problem</div>
+  <h2>Space news is scattered across dozens of sites</h2>
+  <div class="cols">
+    <ul>
+      <li>NASA, SpaceNews, Ars Technica, ESA… each with its own site and layout.</li>
+      <li>Hard to follow <b>one topic</b> (e.g. "NASA", "Starship") across all of them.</li>
+      <li>No simple way to <b>save articles for later</b> on your phone.</li>
+    </ul>
+    <div>
+      <div class="card" style="margin-bottom:20px">
+        <h3>Our answer</h3>
+        <p>One feed built on the free Spaceflight News API, which already collects articles from 40+ sources.</p>
+      </div>
+      <div class="card">
+        <h3>Goals</h3>
+        <p>Browse fast, search by title, read the summary, open the full article, and keep a reading list that works offline.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>SpaceNews</span><span>2 / 6</span></div>
+</section>
+
+<!-- 3. Screens -->
+<section class="slide">
+  <div class="kicker">The screens</div>
+  <h2 style="margin-bottom:22px">Feed · Detail · Blogs · Bookmarks</h2>
+  <div class="phones">
+    <div class="phone"><img src="screens/feed.jpg"><span>News feed: search, pull-to-refresh</span></div>
+    <div class="phone"><img src="screens/detail.jpg"><span>Detail: summary + "Read full article"</span></div>
+    <div class="phone"><img src="screens/blogs.jpg"><span>Blogs tab (bonus)</span></div>
+    <div class="phone"><img src="screens/bookmarks.jpg"><span>Bookmarks, saved locally</span></div>
+  </div>
+  <div class="foot"><span>SpaceNews</span><span>3 / 6</span></div>
+</section>
+
+<!-- 4. Architecture -->
+<section class="slide">
+  <div class="kicker">The architecture</div>
+  <h2>Three simple layers</h2>
+  <div class="arch">
+    <div class="layer">
+      <div class="t">UI · screens/ widgets/</div>
+      <div class="f">feed_screen<br>detail_screen<br>bookmarks_screen<br>article_card</div>
+      <p>One FeedScreen reused for News and Blogs.</p>
+    </div>
+    <div class="layer">
+      <div class="t">State · services/</div>
+      <div class="f">BookmarksStore<br>(ChangeNotifier)<br>BookmarksScope<br>(InheritedNotifier)</div>
+      <p>Every screen rebuilds when a bookmark changes.</p>
+    </div>
+    <div class="layer">
+      <div class="t">Data · services/ models/</div>
+      <div class="f">ApiService (http)<br>Article.fromJson<br>shared_preferences</div>
+      <p><code>/v4/articles</code> and <code>/v4/blogs</code> with limit, offset, title_contains.</p>
+    </div>
+  </div>
+  <div class="flow">Scroll / search / pull → <b>FeedScreen</b> → <b>ApiService</b> → JSON → <b>Article</b> → <b>ArticleCard</b> &nbsp;|&nbsp; tap ★ → <b>BookmarksStore</b> → saved on device</div>
+  <div class="pkgs">
+    <span class="pill">http</span><span class="pill">url_launcher</span><span class="pill">intl — "2 Dec 2026"</span>
+    <span class="pill">shared_preferences</span><span class="pill">cached_network_image</span>
+  </div>
+  <div class="foot"><span>SpaceNews</span><span>4 / 6</span></div>
+</section>
+
+<!-- 5. What was hard -->
+<section class="slide">
+  <div class="kicker">What was hard</div>
+  <h2>The tricky parts</h2>
+  <div class="cols">
+    <ul>
+      <li><b>Infinite scroll + search together.</b> A slow old response could overwrite new results; each request now carries a "generation" number and late ones are dropped.</li>
+      <li><b>Duplicate items while paging.</b> New articles shift the offsets, so the next page can repeat cards; we de-duplicate by id.</li>
+      <li><b>Pull-to-refresh on empty or error screens</b> needs a list that can always scroll.</li>
+    </ul>
+    <ul>
+      <li><b>Release APK had no internet.</b> Debug builds add the permission automatically; release builds need <code>INTERNET</code> in the manifest, plus a <code>&lt;queries&gt;</code> entry for url_launcher on Android 11+.</li>
+      <li><b>Dates with intl</b> threw a locale error until we used the built-in default locale.</li>
+      <li><b>Windows setup:</b> long file paths, Developer Mode (symlinks) and the Android SDK all need to be set up before the APK builds.</li>
+    </ul>
+  </div>
+  <div class="foot"><span>SpaceNews</span><span>5 / 6</span></div>
+</section>
+
+<!-- 6. What we would add -->
+<section class="slide">
+  <div class="kicker">What we would add</div>
+  <h2>Next steps</h2>
+  <div class="cols">
+    <ul>
+      <li><b>Offline cache</b> of the last feed, so the app opens without network.</li>
+      <li><b>Filters</b> by news site and by launch / mission (the API links articles to launches).</li>
+      <li><b>Push notifications</b> for new articles on a followed topic.</li>
+    </ul>
+    <ul>
+      <li><b>Share</b> button and an in-app reader view.</li>
+      <li><b>Light / dark theme</b> switch and French / Arabic translations.</li>
+      <li><b>More tests</b>: integration tests on a device, and CI that builds the APK on every push.</li>
+    </ul>
+  </div>
+  <div class="card" style="margin-top:34px; text-align:center">
+    <p style="font-size:24px">Thank you! &nbsp;Code &amp; APK: <b>github.com/alielkateb25/Space-News</b></p>
+  </div>
+  <div class="foot"><span>SpaceNews</span><span>6 / 6</span></div>
+</section>
+
+</body>
+</html>

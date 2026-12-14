@@ -110,7 +110,7 @@ class _ArticleDetailScreenState extends State<ArticleDetailScreen> {
           else
             Container(
               height: 280,
-              color: SpaceTheme.spaceCard,
+              color: SpaceTheme.spaceDark,
               child: const Center(
                 child: Icon(
                   Icons.article_outlined,
@@ -123,7 +123,7 @@ class _ArticleDetailScreenState extends State<ArticleDetailScreen> {
           Expanded(
             child: Container(
               decoration: const BoxDecoration(
-                color: SpaceTheme.spaceSurface,
+                color: SpaceTheme.spaceDark,
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(28),
                   topRight: Radius.circular(28),

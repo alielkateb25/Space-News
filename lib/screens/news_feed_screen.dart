@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import '../models/article.dart';
@@ -148,7 +149,7 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(12),
                       child: Image.asset(
-                        'assets/logos/orbite-horizontal.png',
+                        'assets/logos/icon-clair.png',
                         fit: BoxFit.cover,
                         width: 44,
                         height: 44,
@@ -178,7 +179,7 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
               ],
             ),
           ),
-          // Search bar with space background
+          // Search bar with space background behind it
           Stack(
             children: [
               Positioned.fill(
@@ -188,31 +189,39 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
                 ),
               ),
               Container(
-                color: SpaceTheme.spaceDark.withValues(alpha: 0.85),
+                color: SpaceTheme.spaceDark.withValues(alpha: 0.6),
                 padding: EdgeInsets.fromLTRB(horizontalPadding, 0, horizontalPadding, 20),
-                child: TextField(
-                  controller: _searchController,
-                  style: const TextStyle(color: SpaceTheme.textPrimary),
-                  decoration: InputDecoration(
-                    hintText: 'Search by title (e.g. NASA)',
-                    hintStyle: TextStyle(
-                      color: SpaceTheme.textMuted.withValues(alpha: 0.7),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                    child: TextField(
+                      controller: _searchController,
+                      style: const TextStyle(color: SpaceTheme.textPrimary),
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: SpaceTheme.spaceDark.withValues(alpha: 0.55),
+                        hintText: 'Search by title (e.g. NASA)',
+                        hintStyle: TextStyle(
+                          color: SpaceTheme.textMuted.withValues(alpha: 0.7),
+                        ),
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: _searchController.text.isNotEmpty
+                            ? IconButton(
+                                icon: const Icon(Icons.clear),
+                                onPressed: () {
+                                  _searchController.clear();
+                                  _loadArticles(reset: true);
+                                },
+                              )
+                            : null,
+                      ),
+                      onChanged: (_) {
+                        // Debounce: reload on submit
+                      },
+                      onSubmitted: (_) => _loadArticles(reset: true),
                     ),
-                    prefixIcon: const Icon(Icons.search),
-                    suffixIcon: _searchController.text.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.clear),
-                            onPressed: () {
-                              _searchController.clear();
-                              _loadArticles(reset: true);
-                            },
-                          )
-                        : null,
                   ),
-                  onChanged: (_) {
-                    // Debounce: reload on submit
-                  },
-                  onSubmitted: (_) => _loadArticles(reset: true),
                 ),
               ),
             ],

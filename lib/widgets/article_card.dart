@@ -25,9 +25,11 @@ class ArticleCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Card(
         clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+        child: GestureDetector(
+          onTap: onTap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             // Hero image
             if (article.imageUrl != null && article.imageUrl!.isNotEmpty)
               SpaceImage(
@@ -144,6 +146,7 @@ class ArticleCard extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ),
+  );
   }
 }

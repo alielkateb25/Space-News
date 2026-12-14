@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../models/article.dart';
-import '../services/api_service.dart';
 import '../services/bookmark_service.dart';
 import '../theme/space_theme.dart';
 import '../widgets/article_card.dart';
@@ -16,7 +15,6 @@ class BookmarksScreen extends StatefulWidget {
 }
 
 class _BookmarksScreenState extends State<BookmarksScreen> {
-  final ApiService _api = ApiService();
   final BookmarkService _bookmarks = BookmarkService.instance;
 
   final List<Article> _bookmarked = [];
@@ -31,28 +29,13 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
 
   @override
   void dispose() {
-    _api.dispose();
     super.dispose();
   }
 
   Future<void> _loadBookmarks() async {
     setState(() => _isLoading = true);
     try {
-      final ids = await _bookmarks.getBookmarks();
-      final articles = <Article>[];
-
-      for (final id in ids) {
-        try {
-          final fetched = await _api.fetchArticles(limit: 1, offset: 0);
-          final found = fetched.where((a) => a.id == id).toList();
-          if (found.isNotEmpty) {
-            articles.add(found.first);
-          }
-        } catch (_) {
-          // Skip articles that can't be re-fetched.
-        }
-      }
-
+      final articles = await _bookmarks.getBookmarks();
       if (mounted) {
         setState(() {
           _bookmarked.clear();

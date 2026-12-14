@@ -47,7 +47,7 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
   }
 
   Future<void> _loadBookmarks() async {
-    final ids = await _bookmarks.getBookmarks();
+    final ids = await _bookmarks.getBookmarkIds();
     if (mounted) {
       setState(() => _bookmarkIds = ids);
     }
@@ -110,7 +110,7 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
 
   Future<void> _toggleBookmark(Article article) async {
     await _bookmarks.toggleBookmark(article);
-    final ids = await _bookmarks.getBookmarks();
+    final ids = await _bookmarks.getBookmarkIds();
     if (mounted) {
       setState(() => _bookmarkIds = ids);
     }

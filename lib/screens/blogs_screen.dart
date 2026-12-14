@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../services/api_service.dart';
 import '../theme/space_theme.dart';
@@ -172,14 +173,29 @@ class _BlogItem extends StatelessWidget {
 
   const _BlogItem({required this.blog});
 
+  Future<void> _openUrl(String? url) async {
+    if (url == null || url.isEmpty) return;
+    final uri = Uri.parse(url);
+    try {
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+    } catch (_) {
+      // Silently fail — URL may not be launchable.
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final title = blog['title'] ?? 'Untitled';
     final site = blog['site_name'] ?? blog['news_site'] ?? '';
     final date = _formatDate(blog['published_at']);
     final imageUrl = blog['image_url'];
+    final url = blog['url'];
 
-    return Container(
+    return GestureDetector(
+      onTap: () => _openUrl(url),
+      child: Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Card(
         clipBehavior: Clip.antiAlias,
@@ -272,8 +288,9 @@ class _BlogItem extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   String _formatDate(dynamic value) {
     if (value == null) return '';

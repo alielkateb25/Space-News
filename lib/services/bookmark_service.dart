@@ -7,7 +7,8 @@ import '../models/article.dart';
 /// Persists bookmarked articles locally using SharedPreferences.
 ///
 /// Stores the full article JSON so bookmarks work offline and can be
-/// restored without re-fetching from the API.
+/// restored without re-fetching from the API. Also handles legacy data
+/// stored as plain ID strings (from earlier versions).
 ///
 /// Uses a singleton so all screens share the same cached preferences
 /// instance and bookmark state stays consistent across the app.
@@ -28,26 +29,61 @@ class BookmarkService {
     return _prefs!;
   }
 
-  /// Returns all bookmarked articles, reconstructed from stored JSON.
+  /// Returns all bookmarked articles reconstructed from stored JSON.
+  /// Entries stored as legacy plain ID strings cannot be reconstructed
+  /// without an API call, so they are omitted here.
   Future<List<Article>> getBookmarks() async {
     final prefs = await _p;
     final jsonList = prefs.getStringList(_key) ?? <String>[];
     return jsonList
         .map((s) {
           try {
-            return Article.fromJson(jsonDecode(s) as Map<String, dynamic>);
+            final decoded = jsonDecode(s);
+            if (decoded is Map<String, dynamic>) {
+              return Article.fromJson(decoded);
+            }
           } catch (_) {
-            return null;
+            // Legacy plain ID string or invalid entry — skip here;
+            // it is still counted by getBookmarkIds().
           }
+          return null;
         })
         .whereType<Article>()
         .toList();
   }
 
   /// Returns the set of bookmarked article IDs.
+  ///
+  /// Handles both legacy plain ID strings and full JSON article entries.
   Future<Set<int>> getBookmarkIds() async {
-    final articles = await getBookmarks();
-    return articles.map((a) => a.id).toSet();
+    final prefs = await _p;
+    final jsonList = prefs.getStringList(_key) ?? <String>[];
+    final ids = <int>{};
+
+    for (final s in jsonList) {
+      // Try parsing as full JSON article first.
+      try {
+        final decoded = jsonDecode(s);
+        if (decoded is Map<String, dynamic>) {
+          final id = decoded['id'] as int?;
+          if (id != null) {
+            ids.add(id);
+          }
+          continue;
+        }
+      } catch (_) {
+        // Not JSON — fall through to plain ID parsing below.
+      }
+
+      // Try parsing as a legacy plain ID string.
+      try {
+        ids.add(int.parse(s));
+      } catch (_) {
+        // Skip invalid entries.
+      }
+    }
+
+    return ids;
   }
 
   /// Returns true if [articleId] is bookmarked.
@@ -69,15 +105,20 @@ class BookmarkService {
     final prefs = await _p;
     final jsonList = prefs.getStringList(_key) ?? <String>[];
 
-    // Avoid duplicates
-    if (jsonList.any((s) {
+    // Avoid duplicates (check by ID).
+    final exists = jsonList.any((s) {
       try {
-        return Article.fromJson(jsonDecode(s) as Map<String, dynamic>).id ==
-            article.id;
+        final decoded = jsonDecode(s);
+        if (decoded is Map<String, dynamic>) {
+          return decoded['id'] == article.id;
+        }
+        return int.tryParse(s) == article.id;
       } catch (_) {
         return false;
       }
-    })) {
+    });
+
+    if (exists) {
       return;
     }
 
@@ -91,8 +132,11 @@ class BookmarkService {
     final jsonList = prefs.getStringList(_key) ?? <String>[];
     jsonList.removeWhere((s) {
       try {
-        return Article.fromJson(jsonDecode(s) as Map<String, dynamic>).id ==
-            articleId;
+        final decoded = jsonDecode(s);
+        if (decoded is Map<String, dynamic>) {
+          return decoded['id'] == articleId;
+        }
+        return int.tryParse(s) == articleId;
       } catch (_) {
         return false;
       }

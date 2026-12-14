@@ -120,21 +120,25 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = MediaQuery.of(context).size.width > 600;
+    final horizontalPadding = isTablet ? 32.0 : 16.0;
+    final headerPadding = isTablet ? 64.0 : 20.0;
+
     return Scaffold(
       body: Column(
         children: [
           // Header
           Container(
             color: SpaceTheme.spaceDark,
-            padding: const EdgeInsets.fromLTRB(20, 44, 20, 20),
+            padding: EdgeInsets.fromLTRB(headerPadding, 44, headerPadding, 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
                     Container(
-                      width: 40,
-                      height: 40,
+                      width: 44,
+                      height: 44,
                       decoration: BoxDecoration(
                         color: SpaceTheme.neonBlue.withValues(alpha: 0.2),
                         shape: BoxShape.circle,
@@ -142,29 +146,29 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
                       child: const Icon(
                         Icons.rocket_launch,
                         color: SpaceTheme.neonBlue,
-                        size: 20,
+                        size: 24,
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    const Text(
+                    SizedBox(width: isTablet ? 16 : 12),
+                    Text(
                       'SpaceNews',
                       style: TextStyle(
                         color: SpaceTheme.textPrimary,
-                        fontSize: 24,
+                        fontSize: isTablet ? 28 : 24,
                         fontWeight: FontWeight.bold,
                         letterSpacing: -0.5,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
+                SizedBox(height: isTablet ? 32 : 24),
               ],
             ),
           ),
           // Search bar
           Container(
             color: SpaceTheme.spaceDark,
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            padding: EdgeInsets.fromLTRB(horizontalPadding, 0, horizontalPadding, 20),
             child: TextField(
               controller: _searchController,
               style: const TextStyle(color: SpaceTheme.textPrimary),
@@ -209,9 +213,9 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
                           itemCount: _articles.length + (_hasMore ? 1 : 0),
                           itemBuilder: (context, index) {
                             if (index == _articles.length) {
-                              return const Padding(
-                                padding: EdgeInsets.all(20),
-                                child: Center(
+                              return Padding(
+                                padding: EdgeInsets.all(horizontalPadding),
+                                child: const Center(
                                   child: CircularProgressIndicator(
                                     color: SpaceTheme.neonBlue,
                                   ),

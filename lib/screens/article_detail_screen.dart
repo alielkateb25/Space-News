@@ -69,6 +69,9 @@ class _ArticleDetailScreenState extends State<ArticleDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = MediaQuery.of(context).size.width > 600;
+    final horizontalPadding = isTablet ? 32.0 : 20.0;
+
     return Scaffold(
       backgroundColor: SpaceTheme.spaceDark,
       appBar: AppBar(
@@ -84,29 +87,6 @@ class _ArticleDetailScreenState extends State<ArticleDetailScreen> {
           ),
         ),
         centerTitle: true,
-        actions: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: _isBookmarked
-                  ? SpaceTheme.starGold.withValues(alpha: 0.2)
-                  : SpaceTheme.spaceCard,
-              shape: BoxShape.circle,
-            ),
-            child: IconButton(
-              padding: EdgeInsets.zero,
-              icon: Icon(
-                _isBookmarked ? Icons.bookmark : Icons.bookmark_border,
-                color: _isBookmarked
-                    ? SpaceTheme.starGold
-                    : SpaceTheme.textSecondary,
-              ),
-              onPressed: _toggleBookmark,
-            ),
-          ),
-        ],
       ),
       body: Column(
         children: [
@@ -143,8 +123,34 @@ class _ArticleDetailScreenState extends State<ArticleDetailScreen> {
                 ),
               ),
               child: ListView(
-                padding: const EdgeInsets.all(24),
+                padding: EdgeInsets.all(horizontalPadding),
                 children: [
+                  // Bookmark toggle — placed prominently near the top
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: _isBookmarked
+                            ? SpaceTheme.starGold.withValues(alpha: 0.2)
+                            : SpaceTheme.spaceCard,
+                        shape: BoxShape.circle,
+                      ),
+                      child: IconButton(
+                        padding: EdgeInsets.zero,
+                        icon: Icon(
+                          _isBookmarked ? Icons.bookmark : Icons.bookmark_border,
+                          color: _isBookmarked
+                              ? SpaceTheme.starGold
+                              : SpaceTheme.textSecondary,
+                        ),
+                        onPressed: _toggleBookmark,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                   Row(
                     children: [
                       Expanded(

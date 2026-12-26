@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../models/article.dart';
@@ -30,6 +31,7 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
   int _offset = 0;
   Set<int> _bookmarkIds = {};
   String? _error;
+  Timer? _searchDebounce;
 
   @override
   void initState() {
@@ -44,6 +46,7 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _scrollController.dispose();
     _searchController.dispose();
     _api.dispose();
@@ -149,7 +152,7 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(12),
                       child: Image.asset(
-                        'assets/logos/icon-clair.png',
+                        'assets/logos/orbite-icone-app.png',
                         fit: BoxFit.cover,
                         width: 44,
                         height: 44,
@@ -189,7 +192,7 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
                 ),
               ),
               Container(
-                color: SpaceTheme.spaceDark.withValues(alpha: 0.6),
+                color: SpaceTheme.spaceCard,
                 padding: EdgeInsets.fromLTRB(horizontalPadding, 0, horizontalPadding, 20),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(14),
@@ -200,7 +203,7 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
                       style: const TextStyle(color: SpaceTheme.textPrimary),
                       decoration: InputDecoration(
                         filled: true,
-                        fillColor: SpaceTheme.spaceDark.withValues(alpha: 0.55),
+                        fillColor: SpaceTheme.spaceCard,
                         hintText: 'Search by title (e.g. NASA)',
                         hintStyle: TextStyle(
                           color: SpaceTheme.textMuted.withValues(alpha: 0.7),
@@ -217,7 +220,10 @@ class _NewsFeedScreenState extends State<NewsFeedScreen> {
                             : null,
                       ),
                       onChanged: (_) {
-                        // Debounce: reload on submit
+                        _searchDebounce?.cancel();
+                        _searchDebounce = Timer(const Duration(milliseconds: 500), () {
+                          if (mounted) _loadArticles(reset: true);
+                        });
                       },
                       onSubmitted: (_) => _loadArticles(reset: true),
                     ),

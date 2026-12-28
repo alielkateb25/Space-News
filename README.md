@@ -44,6 +44,25 @@ flutter run
 
 While the app is running, save your changes (or press `r` in the terminal) to hot reload without losing state.
 
+## Installation
+
+### Release APK (for supervisor demo or distribution)
+
+```bash
+# The release APK is available at:
+build/app/outputs/flutter-apk/app-release.apk
+
+# Install via ADB:
+adb install build/app/outputs/flutter-apk/app-release.apk
+```
+
+### Debug APK (already built from `flutter run`)
+
+```bash
+# Path: build/app/outputs/apk/debug/app-debug.apk
+adb install build/app/outputs/apk/debug/app-debug.apk
+```
+
 ## Data
 
 All articles come from the public Spaceflight News API, so no API key is required. The app needs network access to fetch the feed and search results; bookmarks work offline once saved.

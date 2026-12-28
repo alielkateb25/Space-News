@@ -29,12 +29,20 @@ class _BlogsScreenState extends State<BlogsScreen> {
     super.initState();
     _loadBlogs();
     _loadBlogBookmarks();
+    // Listen for bookmark changes so blog bookmark icons update instantly
+    // when toggled from the bookmarks page or detail screen.
+    _bookmarks.addListener(_onBookmarkChanged);
   }
 
   @override
   void dispose() {
     _api.dispose();
+    _bookmarks.removeListener(_onBookmarkChanged);
     super.dispose();
+  }
+
+  void _onBookmarkChanged() {
+    _loadBlogBookmarks();
   }
 
   Future<void> _loadBlogs({bool reset = false}) async {

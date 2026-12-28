@@ -24,6 +24,19 @@ class _ArticleDetailScreenState extends State<ArticleDetailScreen> {
   void initState() {
     super.initState();
     _checkBookmark();
+    // Listen for bookmark changes so the bookmark icon updates instantly
+    // when toggled from the feed, blogs, or bookmarks page.
+    _bookmarks.addListener(_onBookmarkChanged);
+  }
+
+  @override
+  void dispose() {
+    _bookmarks.removeListener(_onBookmarkChanged);
+    super.dispose();
+  }
+
+  void _onBookmarkChanged() {
+    _checkBookmark();
   }
 
   Future<void> _checkBookmark() async {
